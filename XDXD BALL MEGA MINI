@@ -1,0 +1,311 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local flying = false
+local noclip = false
+local flySpeed = 100
+local ROT_SPEED_FACTOR = 20
+
+local character, humanoid, root, attachment, lv, ao
+
+local oldGui = playerGui:FindFirstChild("XDXDsFly")
+if oldGui then oldGui:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "XDXDsFly"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = playerGui
+
+-- КРУГ (Шар)
+local OpenButton = Instance.new("TextButton")
+OpenButton.Name = "OpenButton"
+OpenButton.Size = UDim2.fromOffset(48, 48)
+OpenButton.Position = UDim2.new(0.5, -24, 0.12, 0)
+OpenButton.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+OpenButton.BorderSizePixel = 0
+OpenButton.Text = "XD"
+OpenButton.TextColor3 = Color3.new(1, 1, 1)
+OpenButton.TextSize = 15
+OpenButton.Font = Enum.Font.GothamBold
+OpenButton.AutoButtonColor = false
+OpenButton.Active = true
+OpenButton.ZIndex = 20
+OpenButton.Parent = ScreenGui
+
+local OpenCorner = Instance.new("UICorner")
+OpenCorner.CornerRadius = UDim.new(1, 0)
+OpenCorner.Parent = OpenButton
+
+local OpenStroke = Instance.new("UIStroke")
+OpenStroke.Thickness = 2.5
+OpenStroke.Parent = OpenButton
+
+local OpenGradient = Instance.new("UIGradient")
+OpenGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 255)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 255))
+})
+OpenGradient.Parent = OpenStroke
+
+-- ПАНЕЛЬ (ШИРИНА 250, БЕЗ АНИМАЦИИ)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.fromOffset(250, 190) 
+MainFrame.Position = UDim2.new(0.5, 32, 0.12, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.BackgroundTransparency = 0.12
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 12)
+Corner.Parent = MainFrame
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Thickness = 2.5
+UIStroke.Parent = MainFrame
+
+local UIGradient = Instance.new("UIGradient")
+UIGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 255)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 255))
+})
+UIGradient.Parent = UIStroke
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 36)
+Title.Position = UDim2.fromOffset(0, 5)
+Title.BackgroundTransparency = 1
+Title.Text = "XDXD BALL MEGA MINI"
+Title.Font = Enum.Font.FredokaOne
+Title.TextSize = 20
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.Parent = MainFrame
+
+local SubTitle = Instance.new("TextLabel")
+SubTitle.Size = UDim2.new(1, 0, 0, 16)
+SubTitle.Position = UDim2.fromOffset(0, 35)
+SubTitle.BackgroundTransparency = 1
+SubTitle.Text = "FEATURES"
+SubTitle.Font = Enum.Font.GothamBold
+SubTitle.TextSize = 8
+SubTitle.TextColor3 = Color3.fromRGB(145, 145, 155)
+SubTitle.Parent = MainFrame
+
+local function createButton(name, text, y, height, color)
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Size = UDim2.new(0.88, 0, 0, height or 38)
+	button.Position = UDim2.new(0.06, 0, 0, y)
+	button.BackgroundColor3 = color or Color3.fromRGB(30, 30, 40)
+	button.Text = text
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.TextSize = 12
+	button.Font = Enum.Font.GothamBold
+	button.AutoButtonColor = false
+	button.Parent = MainFrame
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 7)
+	corner.Parent = button
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.4
+	stroke.Color = Color3.fromRGB(55, 55, 70)
+	stroke.Parent = button
+
+	return button, stroke
+end
+
+local FlyButton, FlyStroke = createButton("Fly", "FLY: OFF", 60)
+local NoclipButton, NoclipStroke = createButton("Noclip", "NOCLIP: OFF", 104)
+
+-- ПОДПИСЬ
+local FooterText = Instance.new("TextLabel")
+FooterText.Size = UDim2.new(1, 0, 0, 15)
+FooterText.Position = UDim2.new(0, 0, 0, 160)
+FooterText.BackgroundTransparency = 1
+FooterText.Text = "YT-@XDXDhacks RB-TheReal_XDXD TG-XDhacks"
+FooterText.Font = Enum.Font.GothamBold
+FooterText.TextSize = 8
+FooterText.TextColor3 = Color3.fromRGB(150, 150, 150)
+FooterText.TextXAlignment = Enum.TextXAlignment.Center
+FooterText.Parent = MainFrame
+
+local function getCharacter()
+	character = player.Character or player.CharacterAdded:Wait()
+	humanoid = character:WaitForChild("Humanoid")
+	root = character:WaitForChild("HumanoidRootPart")
+end
+getCharacter()
+
+local PlayerModule = require(player.PlayerScripts:WaitForChild("PlayerModule"))
+local Controls = PlayerModule:GetControls()
+
+local function stopFlyPhysics()
+	if lv then lv:Destroy() lv = nil end
+	if ao then ao:Destroy() ao = nil end
+	if attachment then attachment:Destroy() attachment = nil end
+	if humanoid then
+		humanoid.PlatformStand = false
+		humanoid.WalkSpeed = 16
+	end
+end
+
+local function setupPhysics()
+	task.defer(function()
+		if not flying or not root then return end
+		stopFlyPhysics()
+		humanoid.PlatformStand = true
+		attachment = Instance.new("Attachment")
+		attachment.Parent = root
+		lv = Instance.new("LinearVelocity")
+		lv.MaxForce = math.huge
+		lv.VectorVelocity = Vector3.zero
+		lv.Attachment0 = attachment
+		lv.RelativeTo = Enum.ActuatorRelativeTo.World
+		lv.Parent = root
+		ao = Instance.new("AlignOrientation")
+		ao.MaxTorque = math.huge
+		ao.Responsiveness = 200
+		ao.RigidityEnabled = false
+		ao.Mode = Enum.OrientationAlignmentMode.OneAttachment
+		ao.Attachment0 = attachment
+		ao.Parent = root
+	end)
+end
+
+local function setFly(state)
+	flying = state
+	if flying then
+		FlyButton.Text = "FLY: ON"
+		FlyButton.BackgroundColor3 = Color3.fromRGB(30, 55, 45)
+		FlyStroke.Color = Color3.fromRGB(0, 255, 150)
+		setupPhysics()
+	else
+		FlyButton.Text = "FLY: OFF"
+		FlyButton.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+		FlyStroke.Color = Color3.fromRGB(55, 55, 70)
+		stopFlyPhysics()
+	end
+end
+
+FlyButton.MouseButton1Click:Connect(function()
+	setFly(not flying)
+end)
+
+NoclipButton.MouseButton1Click:Connect(function()
+	noclip = not noclip
+	if noclip then
+		NoclipButton.Text = "NOCLIP: ON"
+		NoclipButton.BackgroundColor3 = Color3.fromRGB(30, 55, 45)
+		NoclipStroke.Color = Color3.fromRGB(0, 255, 150)
+	else
+		NoclipButton.Text = "NOCLIP: OFF"
+		NoclipButton.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+		NoclipStroke.Color = Color3.fromRGB(55, 55, 70)
+		if character then
+			for _, object in ipairs(character:GetDescendants()) do
+				if object:IsA("BasePart") then object.CanCollide = true end
+			end
+		end
+	end
+end)
+
+RunService.RenderStepped:Connect(function(deltaTime)
+	UIGradient.Rotation = (tick() * 120) % 360
+	Title.TextColor3 = Color3.fromHSV((tick() % 5) / 5, 0.4, 1)
+	
+	if noclip and character then
+		for _, object in ipairs(character:GetDescendants()) do
+			if object:IsA("BasePart") then object.CanCollide = false end
+		end
+	end
+	
+	if flying and root and humanoid and lv and ao and workspace.CurrentCamera then
+		local camera = workspace.CurrentCamera
+		local moveVector = Controls:GetMoveVector()
+		local targetDirection = Vector3.zero
+		if moveVector.Magnitude > 0 then
+			targetDirection = (camera.CFrame.LookVector * -moveVector.Z) + (camera.CFrame.RightVector * moveVector.X)
+		end
+		if moveVector.Y ~= 0 then
+			targetDirection = targetDirection + Vector3.new(0, moveVector.Y, 0)
+		end
+		if targetDirection.Magnitude > 0 then
+			lv.VectorVelocity = targetDirection.Unit * flySpeed
+		else
+			lv.VectorVelocity = Vector3.zero
+		end
+		local alpha = 1 - math.exp(-ROT_SPEED_FACTOR * deltaTime)
+		ao.CFrame = ao.CFrame:Lerp(camera.CFrame, alpha)
+	end
+end)
+
+player.CharacterAdded:Connect(function(newCharacter)
+	character = newCharacter
+	humanoid = newCharacter:WaitForChild("Humanoid")
+	root = newCharacter:WaitForChild("HumanoidRootPart")
+	if flying then task.wait(0.3) setupPhysics() end
+end)
+
+-- МГНОВЕННОЕ ОТКРЫТИЕ/ЗАКРЫТИЕ
+local panelOpen = false
+local function setPanel(state)
+	panelOpen = state
+	MainFrame.Visible = state
+end
+
+OpenButton.MouseButton1Click:Connect(function()
+	setPanel(not panelOpen)
+end)
+
+-- ДВИЖЕНИЕ КРУГА
+local draggingBall = false
+local ballStart, ballStartFrame
+OpenButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		draggingBall = true
+		ballStart = input.Position
+		ballStartFrame = OpenButton.Position
+	end
+end)
+
+-- ДВИЖЕНИЕ ПАНЕЛИ
+local draggingPanel = false
+local panelStart, panelStartFrame
+MainFrame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		draggingPanel = true
+		panelStart = input.Position
+		panelStartFrame = MainFrame.Position
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		if draggingBall then
+			local delta = input.Position - ballStart
+			OpenButton.Position = UDim2.new(ballStartFrame.X.Scale, ballStartFrame.X.Offset + delta.X, ballStartFrame.Y.Scale, ballStartFrame.Y.Offset + delta.Y)
+		elseif draggingPanel then
+			local delta = input.Position - panelStart
+			MainFrame.Position = UDim2.new(panelStartFrame.X.Scale, panelStartFrame.X.Offset + delta.X, panelStartFrame.Y.Scale, panelStartFrame.Y.Offset + delta.Y)
+		end
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		draggingBall = false
+		draggingPanel = false
+	end
+end)
