@@ -1,0 +1,396 @@
+local P=game:GetService("Players")
+local U=game:GetService("UserInputService")
+local S=game:GetService("Stats")
+local p=P.LocalPlayer
+local pg=p:WaitForChild("PlayerGui")
+local og=pg:FindFirstChild("XDXD_ProTP")
+if og then og:Destroy() end
+local sg=Instance.new("ScreenGui")
+sg.Name="XDXD_ProTP"
+sg.ResetOnSpawn=false
+sg.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+sg.Parent=pg
+local mf=Instance.new("Frame")
+mf.Size=UDim2.fromOffset(450,250)
+mf.Position=UDim2.new(0.5,-225,0.5,-125)
+mf.BackgroundColor3=Color3.fromRGB(20,20,25)
+mf.BackgroundTransparency=0.3
+mf.BorderSizePixel=0
+mf.Active=true
+mf.ClipsDescendants=true
+mf.Parent=sg
+Instance.new("UICorner",mf).CornerRadius=UDim.new(0,8)
+local hd=Instance.new("Frame")
+hd.Size=UDim2.new(1,0,0,30)
+hd.BackgroundColor3=Color3.fromRGB(15,15,20)
+hd.BackgroundTransparency=0.1
+hd.BorderSizePixel=0
+hd.Parent=mf
+Instance.new("UICorner",hd).CornerRadius=UDim.new(0,8)
+local hf=Instance.new("Frame")
+hf.Size=UDim2.new(1,0,0,10)
+hf.Position=UDim2.new(0,0,1,-10)
+hf.BackgroundColor3=Color3.fromRGB(15,15,20)
+hf.BackgroundTransparency=0.1
+hf.BorderSizePixel=0
+hf.Parent=hd
+local ht=Instance.new("TextLabel")
+ht.Size=UDim2.new(1,-70,1,0)
+ht.Position=UDim2.fromOffset(10,0)
+ht.BackgroundTransparency=1
+ht.Text="XDXD PROFESSIONAL TP"
+ht.TextColor3=Color3.new(1,1,1)
+ht.Font=Enum.Font.GothamBold
+ht.TextSize=14
+ht.TextXAlignment=Enum.TextXAlignment.Left
+ht.ZIndex=2
+ht.Parent=hd
+local sb=Instance.new("TextButton")
+sb.Size=UDim2.fromOffset(30,30)
+sb.Position=UDim2.new(1,-60,0,0)
+sb.BackgroundTransparency=1
+sb.Text="⚙"
+sb.TextColor3=Color3.new(1,1,1)
+sb.Font=Enum.Font.GothamBold
+sb.TextSize=18
+sb.ZIndex=2
+sb.Parent=hd
+local cb=Instance.new("TextButton")
+cb.Size=UDim2.fromOffset(30,30)
+cb.Position=UDim2.new(1,-30,0,0)
+cb.BackgroundTransparency=1
+cb.Text="X"
+cb.TextColor3=Color3.new(1,1,1)
+cb.Font=Enum.Font.GothamBold
+cb.TextSize=18
+cb.ZIndex=2
+cb.Parent=hd
+local ps=Instance.new("ScrollingFrame")
+ps.Size=UDim2.new(1,-20,1,-85)
+ps.Position=UDim2.fromOffset(10,40)
+ps.BackgroundTransparency=1
+ps.BorderSizePixel=0
+ps.ScrollBarThickness=2
+ps.CanvasSize=UDim2.new(0,0,0,0)
+ps.Parent=mf
+local pl=Instance.new("UIListLayout")
+pl.Parent=ps
+pl.SortOrder=Enum.SortOrder.LayoutOrder
+pl.Padding=UDim.new(0,6)
+local inf=Instance.new("Frame")
+inf.Size=UDim2.new(1,-20,0,35)
+inf.Position=UDim2.new(0,10,1,-40)
+inf.BackgroundColor3=Color3.fromRGB(10,10,15)
+inf.BackgroundTransparency=0.2
+inf.Parent=mf
+Instance.new("UICorner",inf).CornerRadius=UDim.new(0,6)
+local tb=Instance.new("TextBox")
+tb.Size=UDim2.new(1,-45,1,0)
+tb.Position=UDim2.fromOffset(10,0)
+tb.BackgroundTransparency=1
+tb.Text=""
+tb.PlaceholderText="write name of teleport point"
+tb.PlaceholderColor3=Color3.fromRGB(150,150,150)
+tb.TextColor3=Color3.new(1,1,1)
+tb.Font=Enum.Font.Gotham
+tb.TextSize=12
+tb.TextXAlignment=Enum.TextXAlignment.Left
+tb.ClearTextOnFocus=false
+tb.Parent=inf
+local sbn=Instance.new("TextButton")
+sbn.Size=UDim2.fromOffset(35,35)
+sbn.Position=UDim2.new(1,-35,0,0)
+sbn.BackgroundColor3=Color3.fromRGB(20,30,60)
+sbn.Text="➤"
+sbn.TextColor3=Color3.fromRGB(50,100,200)
+sbn.Font=Enum.Font.GothamBold
+sbn.TextSize=16
+sbn.Parent=inf
+Instance.new("UICorner",sbn).CornerRadius=UDim.new(0,6)
+local sf=Instance.new("Frame")
+sf.Size=UDim2.new(0.6,0,0.8,0)
+sf.Position=UDim2.new(0.02,0,0.15,0)
+sf.BackgroundColor3=Color3.fromRGB(15,15,20)
+sf.BackgroundTransparency=0.05
+sf.Visible=false
+sf.ZIndex=10
+sf.Parent=mf
+Instance.new("UICorner",sf).CornerRadius=UDim.new(0,8)
+local st=Instance.new("TextLabel")
+st.Size=UDim2.new(1,0,0,20)
+st.BackgroundTransparency=1
+st.Text="COMMANDS"
+st.TextColor3=Color3.new(1,1,1)
+st.Font=Enum.Font.GothamBold
+st.TextSize=12
+st.ZIndex=10
+st.Parent=sf
+local sc=Instance.new("Frame")
+sc.Size=UDim2.new(1,-10,1,-50)
+sc.Position=UDim2.fromOffset(5,20)
+sc.BackgroundTransparency=1
+sc.ZIndex=10
+sc.Parent=sf
+local sl=Instance.new("UIListLayout")
+sl.Parent=sc
+sl.SortOrder=Enum.SortOrder.LayoutOrder
+sl.Padding=UDim.new(0,1)
+local function ccl(t,c)
+local l=Instance.new("TextLabel")
+l.Size=UDim2.new(1,0,0,14)
+l.BackgroundTransparency=1
+l.Text=t
+l.TextColor3=c or Color3.fromRGB(200,200,200)
+l.Font=Enum.Font.Gotham
+l.TextSize=8
+l.TextXAlignment=Enum.TextXAlignment.Left
+l.ZIndex=10
+l.Parent=sc
+return l
+end
+ccl("/stats",Color3.fromRGB(255,255,255))
+ccl("/cR, /cY, /cB, /cG")
+ccl("/s [W] [H] (400, 250)",Color3.fromRGB(150,150,150))
+ccl("/sC",Color3.fromRGB(150,150,150))
+ccl("/TPtool - Get Teleport Tool",Color3.fromRGB(0,255,0))
+ccl("/runXDXD - Run Original XDXD",Color3.fromRGB(0,255,0))
+local fl=ccl("TG: @XDXDhacks YT: @XDXDhacks RB: TheReal_XDXD",Color3.fromRGB(100,100,100))
+fl.Position=UDim2.new(0,0,0,170)
+sb.MouseButton1Click:Connect(function() sf.Visible=not sf.Visible end)
+local iu=false
+local function cpbtn(t,pos,isS)
+local bf=Instance.new("Frame")
+bf.Size=UDim2.new(1,0,0,24)
+bf.BackgroundColor3=Color3.fromRGB(30,30,35)
+bf.Parent=ps
+Instance.new("UICorner",bf).CornerRadius=UDim.new(0,4)
+local tl=Instance.new("TextLabel")
+tl.Size=isS and UDim2.new(1,-10,1,0) or UDim2.new(1,-75,1,0)
+tl.Position=UDim2.fromOffset(5,0)
+tl.BackgroundTransparency=1
+tl.Text=t
+tl.TextColor3=Color3.new(1,1,1)
+tl.Font=Enum.Font.GothamBold
+tl.TextSize=11
+tl.TextXAlignment=Enum.TextXAlignment.Left
+tl.Parent=bf
+if not isS then
+local db=Instance.new("TextButton")
+db.Size=UDim2.new(0,20,0.8,0)
+db.Position=UDim2.new(1,-70,0.1,0)
+db.BackgroundColor3=Color3.fromRGB(80,20,20)
+db.Text="✖"
+db.TextColor3=Color3.fromRGB(255,100,100)
+db.Font=Enum.Font.GothamBold
+db.TextSize=10
+db.Parent=bf
+Instance.new("UICorner",db).CornerRadius=UDim.new(0,4)
+db.MouseButton1Click:Connect(function() bf:Destroy() end)
+local tpb=Instance.new("TextButton")
+tpb.Size=UDim2.new(0,40,0.8,0)
+tpb.Position=UDim2.new(1,-45,0.1,0)
+tpb.BackgroundColor3=Color3.fromRGB(20,50,30)
+tpb.Text="TP"
+tpb.TextColor3=Color3.fromRGB(100,255,150)
+tpb.Font=Enum.Font.GothamBold
+tpb.TextSize=10
+tpb.Parent=bf
+Instance.new("UICorner",tpb).CornerRadius=UDim.new(0,4)
+tpb.MouseButton1Click:Connect(function()
+local ch=p.Character
+if ch and ch:FindFirstChild("HumanoidRootPart") then
+ch.HumanoidRootPart.CFrame=CFrame.new(pos)
+end
+end)
+end
+ps.CanvasSize=UDim2.new(0,0,0,pl.AbsoluteContentSize.Y+10)
+return bf
+end
+local bw={"калл","говно","хуйня","долбоеб","чмо","шляпа","мразота"}
+local gw={"имба","лучший","отличный","крутой","топ"}
+local function sfn()
+local n=Instance.new("Frame")
+n.Size=UDim2.fromOffset(220,50)
+n.Position=UDim2.new(0.5,-110,0.1,0)
+n.BackgroundColor3=Color3.fromRGB(30,30,40)
+n.Parent=sg
+Instance.new("UICorner",n).CornerRadius=UDim.new(0,8)
+local l=Instance.new("TextLabel")
+l.Size=UDim2.new(1,-20,1,-20)
+l.Position=UDim2.fromOffset(10,10)
+l.BackgroundTransparency=1
+l.Text="написал сын королевы👑"
+l.TextColor3=Color3.new(1,1,1)
+l.Font=Enum.Font.GothamBold
+l.TextSize=12
+l.TextWrapped=true
+l.Parent=n
+local cn=Instance.new("TextButton")
+cn.Size=UDim2.fromOffset(20,20)
+cn.Position=UDim2.new(1,-25,0,5)
+cn.BackgroundTransparency=1
+cn.Text="X"
+cn.TextColor3=Color3.fromRGB(255,100,100)
+cn.Font=Enum.Font.GothamBold
+cn.TextSize=14
+cn.Parent=n
+cn.MouseButton1Click:Connect(function() n:Destroy() end)
+task.delay(4,function() if n.Parent then n:Destroy() end end)
+end
+local function sndnt()
+local t=tb.Text
+if t=="" then return end
+tb.Text=""
+local lt=string.lower(t)
+for _,w in ipairs(bw) do
+if string.find(lt,w) then
+p:Kick("idi naxyu sun xyini")
+return
+end
+end
+for _,w in ipairs(gw) do
+if string.find(lt,w) then
+sfn()
+iu=true
+return
+end
+end
+if t=="/stats" then
+local pi=math.floor(p:GetNetworkPing()*1000)
+local me=math.floor(S:GetTotalMemoryUsageMb())
+cpbtn("Mem: "..me.."MB | Ping: "..pi.."ms",Vector3.new(0,0,0),true)
+return
+end
+if t:sub(1,3)=="/s " then
+local a=t:split(" ")
+if #a>=3 then
+local w=tonumber(a[2])
+local h=tonumber(a[3])
+if w and h then
+w=math.clamp(w,50,700)
+h=math.clamp(h,50,500)
+mf.Size=UDim2.fromOffset(w,h)
+end
+end
+return
+end
+if t=="/sC" then
+mf.Size=UDim2.fromOffset(450,250)
+return
+end
+if t=="/TPtool" then
+local ch=p.Character
+if ch then
+local tl=Instance.new("Tool")
+tl.RequiresHandle=false
+tl.Name="Click Teleport"
+tl.Activated:Connect(function()
+local m=p:GetMouse()
+local po=m.Hit+Vector3.new(0,2.5,0)
+po=CFrame.new(po.X,po.Y,po.Z)
+ch.HumanoidRootPart.CFrame=po
+end)
+tl.Parent=p.Backpack
+end
+return
+end
+if t=="/runXDXD" then
+local s,e=pcall(function()
+loadstring(game:HttpGet("https://scriptblox.com/raw/Universal-Script-XDXD-SCRIPTS-KEYLESS-228599"))()
+end)
+if not s then cpbtn("Error: Cannot load script",Vector3.new(0,0,0),true) end
+return
+end
+local tc=Color3.new(1,1,1)
+local ft=t
+local ir=false
+local rt=nil
+if t:sub(1,3)=="/cR" then tc=Color3.fromRGB(255,0,0) ft=t:sub(4)
+elseif t:sub(1,3)=="/cY" then tc=Color3.fromRGB(255,255,0) ft=t:sub(4)
+elseif t:sub(1,3)=="/cB" then tc=Color3.fromRGB(0,100,255) ft=t:sub(4)
+elseif t:sub(1,3)=="/cG" then tc=Color3.fromRGB(0,255,0) ft=t:sub(4)
+elseif iu and t:sub(1,9)=="/cRainbow" then ir=true rt="normal" ft=t:sub(10)
+elseif iu and t:sub(1,6)=="/cGold" then ir=true rt="gold" ft=t:sub(7)
+elseif iu and t:sub(1,7)=="/cOcean" then ir=true rt="ocean" ft=t:sub(8) end
+local ch=p.Character
+if ch and ch:FindFirstChild("HumanoidRootPart") then
+local b=cpbtn(ft,ch.HumanoidRootPart.Position)
+if ir then
+local tl=b:FindFirstChild("TextLabel")
+task.spawn(function()
+while tl and tl.Parent do
+if rt=="normal" then tl.TextColor3=Color3.fromHSV((tick()%5)/5,1,1)
+elseif rt=="gold" then tl.TextColor3=Color3.fromHSV(math.random(40,50)/360,1,1)
+elseif rt=="ocean" then tl.TextColor3=Color3.fromHSV(math.random(180,240)/360,1,1) end
+task.wait(0.1)
+end
+end)
+end
+end
+end
+tb.FocusLost:Connect(function(e) if e then sndnt() end end)
+sbn.MouseButton1Click:Connect(sndnt)
+local bl=Instance.new("TextButton")
+bl.Size=UDim2.fromOffset(40,40)
+bl.Position=UDim2.new(0,10,0,0)
+bl.BackgroundColor3=Color3.fromRGB(15,15,20)
+bl.BorderSizePixel=0
+bl.Text="XD TP"
+bl.TextColor3=Color3.new(1,1,1)
+bl.Font=Enum.Font.GothamBold
+bl.TextSize=12
+bl.Visible=false
+bl.Parent=sg
+Instance.new("UICorner",bl).CornerRadius=UDim.new(1,0)
+local function scv(s)
+mf.Visible=s
+if not s then
+if bl.Position==UDim2.new(0,10,0,0) then
+local gx=ht.AbsolutePosition.X
+local gy=ht.AbsolutePosition.Y
+bl.Position=UDim2.new(0,gx,0,gy)
+end
+bl.Visible=true
+else bl.Visible=false end
+end
+cb.MouseButton1Click:Connect(function() scv(false) end)
+bl.MouseButton1Click:Connect(function() scv(true) end)
+local function mkd(f,d)
+local g=false
+local sp,sfr
+d.InputBegan:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+g=true
+sp=i.Position
+sfr=f.Position
+end
+end)
+U.InputChanged:Connect(function(i)
+if g and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then
+local dl=i.Position-sp
+f.Position=UDim2.new(sfr.X.Scale,sfr.X.Offset+dl.X,sfr.Y.Scale,sfr.Y.Offset+dl.Y)
+end
+end)
+U.InputEnded:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then g=false end
+end)
+end
+mkd(mf,hd)
+local bg=false
+local bsp,bsfr
+bl.InputBegan:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+bg=true
+bsp=i.Position
+bsfr=bl.Position
+end
+end)
+U.InputChanged:Connect(function(i)
+if bg and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then
+local dl=i.Position-bsp
+bl.Position=UDim2.new(bsfr.X.Scale,bsfr.X.Offset+dl.X,bsfr.Y.Scale,bsfr.Y.Offset+dl.Y)
+end
+end)
+U.InputEnded:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then bg=false end
+end)
