@@ -1,0 +1,513 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local isRecording = false
+local startPos = nil
+local zoneName = ""
+local mode = "2D"
+local zoneColor = Color3.fromRGB(0, 255, 0)
+local createdZones = {}
+local previewModel = nil
+local previewFill = nil
+local previewWires = {}
+local previewTextLabel = nil
+
+local oldGui = playerGui:FindFirstChild("XDXD_Zon")
+if oldGui then oldGui:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "XDXD_Zon"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = playerGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.fromOffset(260, 300)
+MainFrame.Position = UDim2.new(0.5, -130, 0.5, -150)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.BackgroundTransparency = 0.1
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.ClipsDescendants = true
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Thickness = 1.5
+MainStroke.Parent = MainFrame
+local UIGradient = Instance.new("UIGradient")
+UIGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 255))
+})
+UIGradient.Parent = MainStroke
+
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 35)
+Header.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+Header.BackgroundTransparency = 0.1
+Header.BorderSizePixel = 0
+Header.Parent = MainFrame
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 12)
+HeaderCorner.Parent = Header
+local HeaderFix = Instance.new("Frame")
+HeaderFix.Size = UDim2.new(1, 0, 0, 15)
+HeaderFix.Position = UDim2.new(0, 0, 1, -15)
+HeaderFix.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+HeaderFix.BackgroundTransparency = 0.1
+HeaderFix.BorderSizePixel = 0
+HeaderFix.Parent = Header
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -40, 1, 0)
+Title.Position = UDim2.fromOffset(12, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "XDXD ZON"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.Font = Enum.Font.FredokaOne
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.fromOffset(30, 30)
+CloseBtn.Position = UDim2.new(1, -35, 0, 2)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 18
+CloseBtn.Parent = Header
+
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1, 0, 1, -35)
+Content.Position = UDim2.new(0, 0, 0, 35)
+Content.BackgroundTransparency = 1
+Content.Parent = MainFrame
+
+local ModeFrame = Instance.new("Frame")
+ModeFrame.Size = UDim2.new(0.9, 0, 0, 32)
+ModeFrame.Position = UDim2.new(0.05, 0, 0, 5)
+ModeFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+ModeFrame.Parent = Content
+Instance.new("UICorner",ModeFrame).CornerRadius=UDim.new(0,8)
+
+local Mode2DBtn = Instance.new("TextButton")
+Mode2DBtn.Size = UDim2.new(0.5, 0, 1, 0)
+Mode2DBtn.BackgroundColor3 = Color3.fromRGB(50, 80, 50)
+Mode2DBtn.Text = "2D"
+Mode2DBtn.TextColor3 = Color3.fromRGB(150, 255, 150)
+Mode2DBtn.Font = Enum.Font.GothamBold
+Mode2DBtn.TextSize = 12
+Mode2DBtn.Parent = ModeFrame
+Instance.new("UICorner",Mode2DBtn).CornerRadius=UDim.new(0,8)
+
+local Mode3DBtn = Instance.new("TextButton")
+Mode3DBtn.Size = UDim2.new(0.5, 0, 1, 0)
+Mode3DBtn.Position = UDim2.new(0.5, 0, 0, 0)
+Mode3DBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Mode3DBtn.Text = "3D"
+Mode3DBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+Mode3DBtn.Font = Enum.Font.GothamBold
+Mode3DBtn.TextSize = 12
+Mode3DBtn.Parent = ModeFrame
+Instance.new("UICorner",Mode3DBtn).CornerRadius=UDim.new(0,8)
+
+local InputFrame = Instance.new("Frame")
+InputFrame.Size = UDim2.new(0.9, 0, 0, 32)
+InputFrame.Position = UDim2.new(0.05, 0, 0, 45)
+InputFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+InputFrame.Parent = Content
+Instance.new("UICorner",InputFrame).CornerRadius=UDim.new(0,8)
+
+local NameInput = Instance.new("TextBox")
+NameInput.Size = UDim2.new(1, -40, 1, 0)
+NameInput.Position = UDim2.fromOffset(10, 0)
+NameInput.BackgroundTransparency = 1
+NameInput.Text = ""
+NameInput.PlaceholderText = "Zone Name..."
+NameInput.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
+NameInput.TextColor3 = Color3.new(1, 1, 1)
+NameInput.Font = Enum.Font.Gotham
+NameInput.TextSize = 12
+NameInput.TextXAlignment = Enum.TextXAlignment.Left
+NameInput.ClearTextOnFocus = false
+NameInput.Parent = InputFrame
+
+local CheckBtn = Instance.new("TextButton")
+CheckBtn.Size = UDim2.fromOffset(26, 26)
+CheckBtn.Position = UDim2.new(1, -29, 0, 3)
+CheckBtn.BackgroundColor3 = Color3.fromRGB(50, 80, 50)
+CheckBtn.Text = "✔"
+CheckBtn.TextColor3 = Color3.fromRGB(150, 255, 150)
+CheckBtn.Font = Enum.Font.GothamBold
+CheckBtn.TextSize = 14
+CheckBtn.Parent = InputFrame
+Instance.new("UICorner",CheckBtn).CornerRadius=UDim.new(0,6)
+
+local ColorFrame = Instance.new("Frame")
+ColorFrame.Size = UDim2.new(0.9, 0, 0, 42)
+ColorFrame.Position = UDim2.new(0.05, 0, 0, 85)
+ColorFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+ColorFrame.Parent = Content
+Instance.new("UICorner",ColorFrame).CornerRadius=UDim.new(0,8)
+
+local Colors = {
+    {Color = Color3.fromRGB(0, 255, 0), Name = "Green"},
+    {Color = Color3.fromRGB(255, 0, 0), Name = "Red"},
+    {Color = Color3.fromRGB(0, 100, 255), Name = "Blue"}
+}
+
+for i, c in ipairs(Colors) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.28, 0, 0.7, 0)
+    btn.Position = UDim2.new(0.04 + (i-1) * 0.32, 0, 0.15, 0)
+    btn.BackgroundColor3 = c.Color
+    btn.Text = c.Name
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 10
+    btn.Parent = ColorFrame
+    Instance.new("UICorner",btn).CornerRadius=UDim.new(0,4)
+    
+    btn.MouseButton1Click:Connect(function()
+        zoneColor = c.Color
+    end)
+end
+
+local StartBtn = Instance.new("TextButton")
+StartBtn.Size = UDim2.new(0.42, 0, 0, 32)
+StartBtn.Position = UDim2.new(0.05, 0, 0, 135)
+StartBtn.BackgroundColor3 = Color3.fromRGB(50, 80, 50)
+StartBtn.Text = "START"
+StartBtn.TextColor3 = Color3.fromRGB(150, 255, 150)
+StartBtn.Font = Enum.Font.GothamBold
+StartBtn.TextSize = 12
+StartBtn.Parent = Content
+Instance.new("UICorner",StartBtn).CornerRadius=UDim.new(0,8)
+
+local StopBtn = Instance.new("TextButton")
+StopBtn.Size = UDim2.new(0.42, 0, 0, 32)
+StopBtn.Position = UDim2.new(0.53, 0, 0, 135)
+StopBtn.BackgroundColor3 = Color3.fromRGB(80, 50, 50)
+StopBtn.Text = "STOP"
+StopBtn.TextColor3 = Color3.fromRGB(255, 150, 150)
+StopBtn.Font = Enum.Font.GothamBold
+StopBtn.TextSize = 12
+StopBtn.Parent = Content
+Instance.new("UICorner",StopBtn).CornerRadius=UDim.new(0,8)
+
+local ClearBtn = Instance.new("TextButton")
+ClearBtn.Size = UDim2.new(0.9, 0, 0, 30)
+ClearBtn.Position = UDim2.new(0.05, 0, 0, 175)
+ClearBtn.BackgroundColor3 = Color3.fromRGB(80, 50, 50)
+ClearBtn.Text = "CLEAR ALL ZONES"
+ClearBtn.TextColor3 = Color3.fromRGB(255, 150, 150)
+ClearBtn.Font = Enum.Font.GothamBold
+ClearBtn.TextSize = 12
+ClearBtn.Parent = Content
+Instance.new("UICorner",ClearBtn).CornerRadius=UDim.new(0,8)
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(0.9, 0, 0, 30)
+Status.Position = UDim2.new(0.05, 0, 0, 215)
+Status.BackgroundTransparency = 1
+Status.Text = "Enter name and press ✔"
+Status.TextColor3 = Color3.fromRGB(150, 150, 150)
+Status.Font = Enum.Font.Gotham
+Status.TextSize = 10
+Status.TextWrapped = true
+Status.Parent = Content
+
+local Ball = Instance.new("TextButton")
+Ball.Size = UDim2.fromOffset(45, 45)
+Ball.Position = UDim2.new(0.5, -22, 0.12, 0)
+Ball.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+Ball.BorderSizePixel = 0
+Ball.Text = "XD"
+Ball.TextColor3 = Color3.new(1, 1, 1)
+Ball.Font = Enum.Font.GothamBold
+Ball.TextSize = 12
+Ball.Visible = true
+Ball.Parent = ScreenGui
+local BallCorner = Instance.new("UICorner")
+BallCorner.CornerRadius = UDim.new(1, 0)
+BallCorner.Parent = Ball
+
+local BallSub = Instance.new("TextLabel")
+BallSub.Size = UDim2.new(1, 0, 0, 10)
+BallSub.Position = UDim2.new(0, 0, 1, -8)
+BallSub.BackgroundTransparency = 1
+BallSub.Text = "ZON"
+BallSub.TextColor3 = Color3.fromRGB(150, 150, 150)
+BallSub.Font = Enum.Font.GothamBold
+BallSub.TextSize = 8
+BallSub.Parent = Ball
+
+local function setPanel(state)
+    MainFrame.Visible = state
+    Ball.Visible = not state
+end
+
+CloseBtn.MouseButton1Click:Connect(function() setPanel(false) end)
+Ball.MouseButton1Click:Connect(function() setPanel(true) end)
+
+local function makeDraggable(frame, dragPart)
+    local dragging = false
+    local startPos, startFrame
+    dragPart.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            startPos = input.Position
+            startFrame = frame.Position
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - startPos
+            frame.Position = UDim2.new(startFrame.X.Scale, startFrame.X.Offset + delta.X, startFrame.Y.Scale, startFrame.Y.Offset + delta.Y)
+        end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+makeDraggable(MainFrame, Header)
+makeDraggable(Ball, Ball)
+
+Mode2DBtn.MouseButton1Click:Connect(function()
+    mode = "2D"
+    Mode2DBtn.BackgroundColor3 = Color3.fromRGB(50, 80, 50)
+    Mode2DBtn.TextColor3 = Color3.fromRGB(150, 255, 150)
+    Mode3DBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    Mode3DBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+end)
+
+Mode3DBtn.MouseButton1Click:Connect(function()
+    mode = "3D"
+    Mode3DBtn.BackgroundColor3 = Color3.fromRGB(50, 80, 50)
+    Mode3DBtn.TextColor3 = Color3.fromRGB(150, 255, 150)
+    Mode2DBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    Mode2DBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+end)
+
+CheckBtn.MouseButton1Click:Connect(function()
+    if NameInput.Text ~= "" then
+        zoneName = NameInput.Text
+        Status.Text = "Name set: " .. zoneName
+        Status.TextColor3 = Color3.fromRGB(150, 255, 150)
+    else
+        Status.Text = "Please enter a name!"
+        Status.TextColor3 = Color3.fromRGB(255, 150, 150)
+    end
+end)
+
+local function buildZoneModel(name, color, currentMode)
+    local model = Instance.new("Model")
+    model.Name = name
+    
+    local fill = Instance.new("Part")
+    fill.Name = "Fill"
+    fill.Anchored = true
+    fill.CanCollide = false
+    fill.Material = Enum.Material.Neon
+    fill.Color = color
+    fill.Transparency = 0.7
+    fill.Parent = model
+    
+    local function makeWire(size, pos)
+        local w = Instance.new("Part")
+        w.Name = "Wire"
+        w.Anchored = true
+        w.CanCollide = false
+        w.Material = Enum.Material.Neon
+        w.Color = color
+        w.Transparency = 0
+        w.Size = size
+        w.Position = pos
+        w.Parent = model
+        return w
+    end
+    
+    local highlight = Instance.new("Highlight")
+    highlight.Adornee = model
+    highlight.FillColor = color
+    highlight.FillTransparency = 1
+    highlight.OutlineColor = color
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = model
+    
+    local billboard = Instance.new("BillboardGui")
+    billboard.Size = UDim2.fromOffset(200, 50)
+    billboard.StudsOffset = Vector3.new(0, 5, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = fill
+    
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.fromScale(1, 1)
+    text.BackgroundTransparency = 1
+    text.Text = currentMode .. " ZONE: " .. name
+    text.TextColor3 = color
+    text.Font = Enum.Font.GothamBold
+    text.TextSize = 14
+    text.Parent = billboard
+    
+    return model, fill, makeWire, text
+end
+
+StartBtn.MouseButton1Click:Connect(function()
+    if zoneName == "" then
+        Status.Text = "Set name first!"
+        Status.TextColor3 = Color3.fromRGB(255, 150, 150)
+        return
+    end
+    
+    local char = player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        startPos = char.HumanoidRootPart.Position
+        isRecording = true
+        
+        previewModel, previewFill, previewWireFn, previewTextLabel = buildZoneModel(zoneName, zoneColor, mode)
+        previewWires = {}
+        for i = 1, 12 do table.insert(previewWires, previewWireFn(Vector3.new(0.1, 0.1, 0.1), Vector3.new(0, -100, 0))) end
+        
+        previewModel.Parent = workspace
+        
+        Status.Text = "Recording " .. mode .. " zone..."
+        Status.TextColor3 = Color3.fromRGB(255, 255, 100)
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    UIGradient.Rotation = (tick() * 120) % 360
+    Title.TextColor3 = Color3.fromHSV((tick() % 5) / 5, 0.5, 1)
+    
+    if isRecording and startPos and previewModel then
+        local char = player.Character
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            local currentPos = char.HumanoidRootPart.Position
+            local xDiff = math.max(math.abs(currentPos.X - startPos.X), 1)
+            local zDiff = math.max(math.abs(currentPos.Z - startPos.Z), 1)
+            local centerX = (currentPos.X + startPos.X) / 2
+            local centerZ = (currentPos.Z + startPos.Z) / 2
+            
+            if mode == "3D" then
+                local baseY = startPos.Y - 2.5
+                local currentHeight = math.max(currentPos.Y - baseY, 1)
+                
+                previewFill.Size = Vector3.new(xDiff, currentHeight, zDiff)
+                previewFill.Position = Vector3.new(centerX, baseY + (currentHeight / 2), centerZ)
+                
+                local topY = baseY + currentHeight
+                
+                previewWires[1].Size = Vector3.new(xDiff, 0.1, 0.1)
+                previewWires[1].Position = Vector3.new(centerX, baseY, centerZ - zDiff/2)
+                previewWires[2].Size = Vector3.new(xDiff, 0.1, 0.1)
+                previewWires[2].Position = Vector3.new(centerX, baseY, centerZ + zDiff/2)
+                previewWires[3].Size = Vector3.new(0.1, 0.1, zDiff)
+                previewWires[3].Position = Vector3.new(centerX - xDiff/2, baseY, centerZ)
+                previewWires[4].Size = Vector3.new(0.1, 0.1, zDiff)
+                previewWires[4].Position = Vector3.new(centerX + xDiff/2, baseY, centerZ)
+                
+                previewWires[5].Size = Vector3.new(xDiff, 0.1, 0.1)
+                previewWires[5].Position = Vector3.new(centerX, topY, centerZ - zDiff/2)
+                previewWires[6].Size = Vector3.new(xDiff, 0.1, 0.1)
+                previewWires[6].Position = Vector3.new(centerX, topY, centerZ + zDiff/2)
+                previewWires[7].Size = Vector3.new(0.1, 0.1, zDiff)
+                previewWires[7].Position = Vector3.new(centerX - xDiff/2, topY, centerZ)
+                previewWires[8].Size = Vector3.new(0.1, 0.1, zDiff)
+                previewWires[8].Position = Vector3.new(centerX + xDiff/2, topY, centerZ)
+                
+                previewWires[9].Size = Vector3.new(0.1, currentHeight, 0.1)
+                previewWires[9].Position = Vector3.new(centerX - xDiff/2, baseY + (currentHeight / 2), centerZ - zDiff/2)
+                previewWires[10].Size = Vector3.new(0.1, currentHeight, 0.1)
+                previewWires[10].Position = Vector3.new(centerX + xDiff/2, baseY + (currentHeight / 2), centerZ - zDiff/2)
+                previewWires[11].Size = Vector3.new(0.1, currentHeight, 0.1)
+                previewWires[11].Position = Vector3.new(centerX - xDiff/2, baseY + (currentHeight / 2), centerZ + zDiff/2)
+                previewWires[12].Size = Vector3.new(0.1, currentHeight, 0.1)
+                previewWires[12].Position = Vector3.new(centerX + xDiff/2, baseY + (currentHeight / 2), centerZ + zDiff/2)
+                
+            else
+                local yLevel = startPos.Y - 2.5
+                previewFill.Size = Vector3.new(xDiff, 0.1, zDiff)
+                previewFill.Position = Vector3.new(centerX, yLevel, centerZ)
+                
+                previewWires[1].Size = Vector3.new(xDiff, 0.1, 0.1)
+                previewWires[1].Position = Vector3.new(centerX, yLevel + 0.05, centerZ - zDiff/2)
+                previewWires[2].Size = Vector3.new(xDiff, 0.1, 0.1)
+                previewWires[2].Position = Vector3.new(centerX, yLevel + 0.05, centerZ + zDiff/2)
+                previewWires[3].Size = Vector3.new(0.1, 0.1, zDiff)
+                previewWires[3].Position = Vector3.new(centerX - xDiff/2, yLevel + 0.05, centerZ)
+                previewWires[4].Size = Vector3.new(0.1, 0.1, zDiff)
+                previewWires[4].Position = Vector3.new(centerX + xDiff/2, yLevel + 0.05, centerZ)
+                
+                for i = 5, 12 do
+                    previewWires[i].Size = Vector3.new(0.1, 0.1, 0.1)
+                    previewWires[i].Position = Vector3.new(0, -100, 0)
+                end
+            end
+        end
+    end
+end)
+
+StopBtn.MouseButton1Click:Connect(function()
+    if not isRecording then return end
+    isRecording = false
+    
+    local char = player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") and startPos and previewModel then
+        local currentPos = char.HumanoidRootPart.Position
+        local xDiff = math.max(math.abs(currentPos.X - startPos.X), 1)
+        local zDiff = math.max(math.abs(currentPos.Z - startPos.Z), 1)
+        local centerX = (currentPos.X + startPos.X) / 2
+        local centerZ = (currentPos.Z + startPos.Z) / 2
+        
+        if mode == "3D" then
+            local baseY = startPos.Y - 2.5
+            local finalHeight = math.max(currentPos.Y - baseY, 1)
+            
+            previewFill.Size = Vector3.new(xDiff, finalHeight, zDiff)
+            previewFill.Position = Vector3.new(centerX, baseY + (finalHeight / 2), centerZ)
+        else
+            local yLevel = startPos.Y - 2.5
+            previewFill.Size = Vector3.new(xDiff, 0.1, zDiff)
+            previewFill.Position = Vector3.new(centerX, yLevel, centerZ)
+        end
+        
+        previewTextLabel.Text = mode .. " ZONE: " .. zoneName
+        previewModel.Name = "Zone_" .. zoneName
+        
+        table.insert(createdZones, previewModel)
+        previewModel = nil
+        previewFill = nil
+        previewWires = {}
+        previewTextLabel = nil
+        
+        Status.Text = mode .. " Zone " .. zoneName .. " created!"
+        Status.TextColor3 = Color3.fromRGB(150, 255, 150)
+    end
+end)
+
+ClearBtn.MouseButton1Click:Connect(function()
+    for _, zone in ipairs(createdZones) do
+        if zone and zone.Parent then
+            zone:Destroy()
+        end
+    end
+    createdZones = {}
+    Status.Text = "All zones cleared!"
+    Status.TextColor3 = Color3.fromRGB(150, 255, 150)
+end)
